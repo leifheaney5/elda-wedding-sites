@@ -51,6 +51,7 @@
     "image": {{ brand_logo_url|tojson }},
     "telephone": {{ config['BRAND_PHONE_URI']|tojson }},
     "email": {{ config['BRAND_CONTACT_EMAIL']|tojson }},
+    {% if config['BRAND_ADDRESS']['city'] %}
     "address": {
       "@type": "PostalAddress",
       "streetAddress": {{ config['BRAND_ADDRESS']['street']|tojson }},
@@ -59,6 +60,7 @@
       "postalCode": {{ config['BRAND_ADDRESS']['postal_code']|tojson }},
       "addressCountry": {{ config['BRAND_ADDRESS']['country']|tojson }}
     },
+    {% endif %}
     "areaServed": {{ config['BRAND_AREA_SERVED']|tojson }},
     "priceRange": "$$"
   }
