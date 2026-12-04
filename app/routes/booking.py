@@ -2,10 +2,11 @@ from datetime import datetime
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask import current_app
 from flask_mail import Message
-from app import db, mail
+from app import db
 from app.models.booking import BookingRequest
 from app.models.service_request import ServiceRequest
 from app.utils.background import run_in_background
+from app.utils.email import deliver_message
 from app.utils.client_accounts import get_or_create_client_by_email
 
 booking_bp = Blueprint("booking", __name__)
@@ -138,6 +139,7 @@ def book():
                 msg = Message(
                     subject=f"New Booking Request — {couple_name}",
                     recipients=[recipient],
+                    reply_to=email,
                     body=(
                         f"Couple: {couple_name}\n"
                         f"Email: {email}\n"
@@ -152,7 +154,7 @@ def book():
                 )
 
                 def send_job():
-                    mail.send(msg)
+                    deliver_message(msg)
 
                 run_in_background(app_obj, send_job, "booking notification email")
         except Exception:
@@ -202,7 +204,7 @@ def service_request(request_type):
             return render_template(
                 "booking_service.html",
                 request_type=request_type,
-                config=config,
+                request_config=config,
                 selected_service=selected_service or selected,
                 form_data=request.form,
             )
@@ -244,6 +246,7 @@ def service_request(request_type):
                 msg = Message(
                     subject=f"New {config['title']} — {name}",
                     recipients=[recipient],
+                    reply_to=email,
                     body=(
                         f"Type: {request_type}\n"
                         f"Name: {name}\n"
@@ -257,7 +260,7 @@ def service_request(request_type):
                 )
 
                 def send_job():
-                    mail.send(msg)
+                    deliver_message(msg)
 
                 run_in_background(
                     app_obj, send_job, "service request notification email"
@@ -277,7 +280,7 @@ def service_request(request_type):
     return render_template(
         "booking_service.html",
         request_type=request_type,
-        config=config,
+        request_config=config,
         selected_service=selected,
         form_data=None,
     )

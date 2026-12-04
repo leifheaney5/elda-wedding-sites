@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% block title %}{{ config.title }}{% endblock %}
+{% block title %}{{ request_config.title }}{% endblock %}
 {% block content %}
 {% set hero_script_line = "Service Intake" %}
-{% set hero_title = config.heading %}
-{% set hero_subtitle = config.subtitle %}
+{% set hero_title = request_config.heading %}
+{% set hero_subtitle = request_config.subtitle %}
 {% include 'components/hero.html' %}
 
 <section class="py-20 bg-bbb-cream">
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="bg-white rounded-3xl p-8 sm:p-10 shadow-sm">
-      <h2 class="font-serif text-3xl text-bbb-navy mb-2">{{ config.heading }}</h2>
+      <h2 class="font-serif text-3xl text-bbb-navy mb-2">{{ request_config.heading }}</h2>
       <p class="text-sm text-gray-500 mb-8">This request is stored separately by service type for easier internal tracking.</p>
       <form method="POST" action="{{ url_for('booking.service_request', request_type=request_type) }}" class="space-y-5">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
@@ -38,7 +38,7 @@
             <label class="form-label" for="selected_service">Service</label>
             <select class="form-input" id="selected_service" name="selected_service">
               <option value="">Select an option</option>
-              {% for value, label in config.choices %}
+              {% for value, label in request_config.choices %}
               <option value="{{ value }}" {% if selected_service == value %}selected{% endif %}>{{ label }}</option>
               {% endfor %}
             </select>

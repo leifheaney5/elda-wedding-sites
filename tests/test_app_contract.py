@@ -113,3 +113,55 @@ def test_sitemap_uses_configured_site_url(production_app):
     response = production_app.test_client().get("/sitemap.xml")
     body = response.get_data(as_text=True)
     assert production_app.config["SITE_URL"].rstrip("/") + "/" in body
+
+
+@pytest.mark.parametrize("request_type", ["package", "venue", "catering", "florals"])
+def test_service_request_pages_render(app, request_type):
+    response = app.test_client().get(f"/request/{request_type}")
+    assert response.status_code == 200
+
+
+def test_resend_delivery_sends_reply_to_and_sender(app, monkeypatch):
+    from flask_mail import Message
+    from app.utils import email as email_utils
+
+    captured = {}
+
+    class FakeResponse:
+        ok = True
+        status_code = 200
+        text = "{}"
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        captured.update(url=url, headers=headers, json=json)
+        return FakeResponse()
+
+    monkeypatch.setattr(email_utils.requests, "post", fake_post)
+    app.config.update(
+        EMAIL_PROVIDER="resend",
+        RESEND_API_KEY="test-key",
+    )
+    with app.app_context():
+        msg = Message(
+            subject="New inquiry",
+            recipients=["owner@example.com"],
+            reply_to="couple@example.com",
+            body="Hello",
+            sender="Site <site@example.com>",
+        )
+        email_utils.deliver_message(msg)
+
+    assert captured["url"] == "https://api.resend.com/emails"
+    assert captured["json"]["to"] == ["owner@example.com"]
+    assert captured["json"]["reply_to"] == "couple@example.com"
+    assert captured["json"]["from"] == "Site <site@example.com>"
+
+
+def test_resend_delivery_requires_key(app):
+    from flask_mail import Message
+    from app.utils.email import deliver_message
+
+    app.config.update(EMAIL_PROVIDER="resend", RESEND_API_KEY="")
+    with app.app_context():
+        with pytest.raises(RuntimeError):
+            deliver_message(Message(subject="x", recipients=["a@example.com"], body="x", sender="s@example.com"))

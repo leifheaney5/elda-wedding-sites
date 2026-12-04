@@ -1,10 +1,50 @@
 from datetime import date
 
 from flask import current_app, url_for
+import requests
 from flask_mail import Message
 from app import mail
 from app.models.admin_user import AdminUser
 from app.services.weekly_digest import build_weekly_digest_data
+
+
+def deliver_message(msg: Message) -> None:
+    """Send a Flask-Mail message through the configured provider.
+
+    EMAIL_PROVIDER=resend sends over Resend's HTTPS API, which works on hosts
+    that block outbound SMTP (Railway Free/Trial/Hobby). Anything else uses SMTP.
+    Raises on failure so background callers log it.
+    """
+    provider = (current_app.config.get("EMAIL_PROVIDER") or "smtp").strip().lower()
+    if provider != "resend":
+        deliver_message(msg)
+        return
+
+    api_key = current_app.config.get("RESEND_API_KEY")
+    if not api_key:
+        raise RuntimeError("EMAIL_PROVIDER is resend but RESEND_API_KEY is not set")
+
+    sender = msg.sender or current_app.config.get("MAIL_DEFAULT_SENDER")
+    if isinstance(sender, tuple):
+        sender = f"{sender[0]} <{sender[1]}>"
+    payload = {
+        "from": sender,
+        "to": list(msg.recipients),
+        "subject": msg.subject,
+        "text": msg.body or "",
+    }
+    if msg.html:
+        payload["html"] = msg.html
+    if msg.reply_to:
+        payload["reply_to"] = msg.reply_to
+    response = requests.post(
+        "https://api.resend.com/emails",
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        json=payload,
+        timeout=int(current_app.config.get("EMAIL_PROVIDER_TIMEOUT_SECONDS", 15)),
+    )
+    if not response.ok:
+        raise RuntimeError(f"Resend rejected the message ({response.status_code}): {response.text[:300]}")
 
 
 def send_contact_notification(submission):
@@ -26,7 +66,7 @@ def send_contact_notification(submission):
                 f"View in admin: /admin/contacts/{submission.id}"
             ),
         )
-        mail.send(msg)
+        deliver_message(msg)
     except Exception as e:
         current_app.logger.warning(f"Failed to send contact notification email: {e}")
 
@@ -52,7 +92,7 @@ def send_booking_notification(booking):
                 f"View in admin: /admin/bookings/{booking.id}"
             ),
         )
-        mail.send(msg)
+        deliver_message(msg)
     except Exception as e:
         current_app.logger.warning(f"Failed to send booking notification email: {e}")
 
@@ -79,7 +119,7 @@ def send_booking_confirmation(booking):
                 f"123 Example Avenue Suite 100, Example City, ST\n"
             ),
         )
-        mail.send(msg)
+        deliver_message(msg)
     except Exception as e:
         current_app.logger.warning(f"Failed to send booking confirmation email: {e}")
 
@@ -100,7 +140,7 @@ def send_client_password_reset_email(recipient_email: str, recipient_name: str |
                 "ELDA Wedding Sites"
             ),
         )
-        mail.send(msg)
+        deliver_message(msg)
     except Exception as e:
         current_app.logger.warning(f"Failed to send password reset email: {e}")
 
@@ -227,7 +267,7 @@ def send_weekly_admin_staff_update(
                 body=_weekly_digest_body_text(report),
                 html=_weekly_digest_body_html(report),
         )
-        mail.send(msg)
+        deliver_message(msg)
         return {"sent": True, "recipient_count": len(recipients), "recipients": recipients}
 
 
@@ -261,7 +301,7 @@ def send_bulk_message(
                 body=body,
                 html=html,
             )
-            mail.send(msg)
+            deliver_message(msg)
             sent_count += 1
         except Exception as exc:
             errors.append(f"{recipient}: {exc}")
