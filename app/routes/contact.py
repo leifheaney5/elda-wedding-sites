@@ -1,11 +1,12 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from datetime import datetime
-from app import db, mail
+from app import db
 from app.models.contact import ContactSubmission
 from app.models.email_subscriber import EmailSubscriber
 from flask_mail import Message
 from flask import current_app
 from app.utils.background import run_in_background
+from app.utils.email import deliver_message
 from app.utils.client_accounts import get_or_create_client_by_email
 
 contact_bp = Blueprint("contact", __name__)
@@ -72,6 +73,7 @@ def contact():
                 msg = Message(
                     subject=f"New Contact Form Submission — {subject or 'General Inquiry'}",
                     recipients=[recipient],
+                    reply_to=email,
                     body=(
                         f"Name: {name}\n"
                         f"Email: {email}\n"
@@ -83,7 +85,7 @@ def contact():
                 )
 
                 def send_job():
-                    mail.send(msg)
+                    deliver_message(msg)
 
                 run_in_background(app_obj, send_job, "contact notification email")
         except Exception:
