@@ -15,10 +15,10 @@
           Elegant, personal, and intentionally stress-free.
         </p>
         <p class="text-sm text-gray-400">
-          123 Example Avenue Suite 100<br />
-          Example City, ST 00000<br />
+          {% for line in config['BRAND_ADDRESS_LINES'] %}{{ line }}<br />
+          {% endfor %}
           <a href="tel:+14436144783" class="footer-link">(443) 614-4783</a><br />
-          <a href="mailto:info@eldaweddingsites.com" class="footer-link">info@eldaweddingsites.com</a>
+          <a href="mailto:{{ config['BRAND_CONTACT_EMAIL'] }}" class="footer-link">{{ config['BRAND_CONTACT_EMAIL'] }}</a>
         </p>
       </div>
 

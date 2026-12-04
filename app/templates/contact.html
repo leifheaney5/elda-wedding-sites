@@ -19,8 +19,10 @@
         <h3 class="font-serif text-2xl text-bbb-navy mb-4">Contact Details</h3>
         <div class="space-y-4 text-sm text-gray-600">
           <p><strong class="text-bbb-navy">Phone:</strong><br /><a href="tel:+14436144783" class="mobile-cta-link">(443) 614-4783</a></p>
-          <p><strong class="text-bbb-navy">Email:</strong><br /><a href="mailto:info@eldaweddingsites.com" class="mobile-cta-link">info@eldaweddingsites.com</a></p>
-          <p><strong class="text-bbb-navy">Address:</strong><br />123 Example Avenue Suite 100<br />Example City, ST 00000</p>
+          <p><strong class="text-bbb-navy">Email:</strong><br /><a href="mailto:{{ config['BRAND_CONTACT_EMAIL'] }}" class="mobile-cta-link">{{ config['BRAND_CONTACT_EMAIL'] }}</a></p>
+          {% if config['BRAND_ADDRESS_LINES'] %}
+          <p><strong class="text-bbb-navy">Address:</strong><br />{{ config['BRAND_ADDRESS_LINES']|join('<br />'|safe) }}</p>
+          {% endif %}
           {% if site_url %}
           <p><strong class="text-bbb-navy">Website:</strong><br /><a href="{{ site_url }}" class="mobile-cta-link">{{ site_url }}</a></p>
           {% endif %}

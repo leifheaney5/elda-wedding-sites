@@ -116,7 +116,7 @@ def send_booking_confirmation(booking):
                 f"We look forward to making your special day perfect!\n\n"
                 f"Warmly,\n"
                 f"ELDA Wedding Sites\n"
-                f"123 Example Avenue Suite 100, Example City, ST\n"
+                f"{current_app.config.get('BRAND_CONTACT_EMAIL', '')}\n"
             ),
         )
         deliver_message(msg)

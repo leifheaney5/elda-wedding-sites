@@ -43,6 +43,13 @@ def render_template_string(template_text: str, context: dict) -> str:
     return _PLACEHOLDER_PATTERN.sub(_replacement, template_text)
 
 
+def _brand_contact_email() -> str:
+    try:
+        return str(current_app.config.get("BRAND_CONTACT_EMAIL") or "")
+    except RuntimeError:
+        return ""
+
+
 def elegant_email_shell(*, title: str, body_html: str) -> str:
     escaped_title = html.escape(title or "ELDA Wedding Sites")
     return (
@@ -63,7 +70,7 @@ def elegant_email_shell(*, title: str, body_html: str) -> str:
         f"<div style='font-size:15px;line-height:1.75;color:#364152;'>{body_html}</div>"
         "<p style='margin:30px 0 0 0;padding-top:16px;border-top:1px solid #F5EFE6;font-size:12px;line-height:1.6;color:#6B7280;'>"
         "ELDA Wedding Sites<br>"
-        "123 Example Avenue Suite 100, Example City, ST 00000"
+        f"{html.escape(_brand_contact_email())}"
         "</p>"
         "</td></tr></table>"
         "</td></tr></table>"
