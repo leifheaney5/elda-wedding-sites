@@ -22,8 +22,8 @@ ELDA_PROFILE: dict[str, Any] = {
         "Template wedding website with reusable package, venue, planning, and "
         "inquiry flows for customization."
     ),
-    "logo_path": "images/logo/elda-logo-primary.svg",
-    "logo_light_path": "images/logo/elda-logo-light.svg",
+    "logo_path": "images/logo/elda-flame-primary.svg",
+    "logo_light_path": "images/logo/elda-flame-light.svg",
     "logo_alt": "ELDA Wedding Sites logo",
     "florals_label": "ELDA Florals",
     "phone_display": "(443) 614-4783",

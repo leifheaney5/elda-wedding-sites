@@ -4,12 +4,16 @@
 
       <!-- Brand -->
       <div class="lg:col-span-1">
+        {% if config['SITE_PROFILE'] == 'elda' %}
+        <img src="{{ url_for('static', filename=config['BRAND_LOGO_LIGHT_PATH']) }}" alt="Elda Weddings" class="w-auto mb-3 js-hide-on-image-error" style="height: 112px; max-width: 100%; object-fit: contain;" />
+        {% else %}
         <img
           src="{{ url_for('static', filename='images/logo/elda-logo-light.svg') }}"
           alt="ELDA Wedding Sites logo"
           class="h-16 w-auto mb-3 rounded js-hide-on-image-error"
         />
         <span class="font-sans text-xl tracking-[0.16em] uppercase font-semibold text-bbb-gold block mb-3">ELDA Wedding Sites</span>
+        {% endif %}
         <p class="text-sm text-gray-300 leading-relaxed mb-4">
           Full-service wedding planning and venue coordination.
           Elegant, personal, and intentionally stress-free.

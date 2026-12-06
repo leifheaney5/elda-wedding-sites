@@ -2,6 +2,9 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex items-center justify-between h-16 lg:h-20">
       <a href="{{ url_for('main.home') }}" class="flex items-center gap-3 flex-shrink-0" style="min-height: 44px;">
+        {% if config['SITE_PROFILE'] == 'elda' %}
+        <img src="{{ url_for('static', filename='images/logo/elda-flame-horizontal.svg') }}" alt="Elda Weddings" class="h-10 w-auto js-hide-on-image-error" style="height: 48px;" />
+        {% else %}
         <img
           src="{{ url_for('static', filename='images/logo/elda-logo-primary.svg') }}"
           alt="ELDA Wedding Sites logo"
@@ -11,6 +14,7 @@
           ELDA Wedding Sites
           <span class="block font-sans text-[0.65rem] lg:text-[0.7rem] uppercase tracking-[0.24em] text-bbb-teal">Wedding Template</span>
         </span>
+        {% endif %}
       </a>
 
       <div class="hidden lg:flex items-center gap-1">
