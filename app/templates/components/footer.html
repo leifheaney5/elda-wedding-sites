@@ -21,7 +21,9 @@
         <p class="text-sm text-gray-400">
           {% for line in config['BRAND_ADDRESS_LINES'] %}{{ line }}<br />
           {% endfor %}
-          <a href="tel:+14436144783" class="footer-link">(443) 614-4783</a><br />
+          {% if config['BRAND_PHONE_URI'] and config['BRAND_PHONE_DISPLAY'] %}
+          <a href="tel:{{ config['BRAND_PHONE_URI'] }}" class="footer-link">{{ config['BRAND_PHONE_DISPLAY'] }}</a><br />
+          {% endif %}
           <a href="mailto:{{ config['BRAND_CONTACT_EMAIL'] }}" class="footer-link">{{ config['BRAND_CONTACT_EMAIL'] }}</a>
         </p>
       </div>

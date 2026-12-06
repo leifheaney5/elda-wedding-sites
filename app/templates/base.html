@@ -53,7 +53,9 @@
     "name": {{ config['BRAND_NAME']|tojson }},
     "url": {{ site_url|tojson }},
     "image": {{ brand_logo_url|tojson }},
+    {% if config['BRAND_PHONE_URI'] %}
     "telephone": {{ config['BRAND_PHONE_URI']|tojson }},
+    {% endif %}
     "email": {{ config['BRAND_CONTACT_EMAIL']|tojson }},
     {% if config['BRAND_ADDRESS']['city'] %}
     "address": {

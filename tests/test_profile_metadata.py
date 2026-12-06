@@ -50,3 +50,23 @@ def test_private_portal_metadata_is_noindex(app):
 
     assert response.status_code == 200
     assert 'meta name="robots" content="noindex, nofollow"' in body
+
+
+def test_website_without_brand_phone_omits_contact_number(app):
+    app.config.update(BRAND_PHONE_URI="", BRAND_PHONE_DISPLAY="")
+    for path in ("/", "/contact"):
+        response = app.test_client().get(path)
+        assert response.status_code == 200
+        body = response.get_data(as_text=True)
+        assert 'tel:' not in body
+        assert '(443) 614-4783' not in body
+        assert '"telephone":' not in body
+
+
+def test_website_with_brand_phone_preserves_contact_number(app):
+    app.config.update(BRAND_PHONE_DISPLAY="(443) 614-4783")
+    response = app.test_client().get("/contact")
+    assert response.status_code == 200
+    body = response.get_data(as_text=True)
+    assert 'tel:+14436144783' in body
+    assert '"telephone": "+14436144783"' in body
