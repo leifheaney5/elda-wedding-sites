@@ -135,6 +135,11 @@ def create_app(env="default"):
             return None
 
         incoming_host = (request.host or "").lower()
+        # Railway probes the homepage using its own Host header. Let the
+        # readiness check reach the actual route without a canonical redirect.
+        if (incoming_host.split(":", 1)[0] == "healthcheck.railway.app"
+                and request.path == "/" and request.method in ("GET", "HEAD")):
+            return None
         if incoming_host == canonical_host:
             return None
         if incoming_host.startswith("localhost") or incoming_host.startswith("127.0.0.1"):
